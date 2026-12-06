@@ -16,11 +16,15 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(outDir, { recursive: true });
 
 const text = EXCUSE.trim();
-if (text.length < 1 || text.length > 140) {
-  throw new Error(`excuse is ${text.length} characters, gate needs 1-140`);
+const chars = [...text].length; // code points, not UTF-16 units: an emoji is 1 char to the gate
+if (chars < 1 || chars > 140) {
+  throw new Error(`excuse is ${chars} characters, gate needs 1-140`);
+}
+if (text.includes('\n') || text.includes('\r')) {
+  throw new Error('excuse must be a single line');
 }
 if (/\s/.test(text) === false) {
   throw new Error('excuse must contain more than a single word');
 }
 writeFileSync(join(outDir, 'entry.txt'), text, 'utf8');
-console.log(`wrote entry.txt (${text.length} chars)`);
+console.log(`wrote entry.txt (${chars} chars)`);
